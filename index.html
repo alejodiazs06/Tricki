@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tricki</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="min-vh-100 d-flex flex-column justify-content-center align-items-center">
+        <div class="text-center mt-2">
+            <p class="display-3">Tricki</p>
+            <p class="text-primary lead fw-bold">Turno de X</p>
+        </div>
+
+        <div class="d-flex justify-content-center">
+            <div class="row row-cols-3" style="width: 600px">
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-0"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-1"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-2"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-3"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-4"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-5"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-6"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-7"></button>
+                </div>
+                <div class="col">
+                    <button class="btn btn-outline-primary w-100" style="height: 100px;" id="casilla-8"></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+            <button class="btn btn-primary" id="reiniciar">Reiniciar</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const tablero = ["", "", "", "", "", "", "", "", ""];
+        let turno = "X";
+        let juegoTerminado = false;
+
+        const botones = document.querySelectorAll("[id^='casilla-']");
+        const turnoTexto = document.querySelector(".text-primary");
+
+        botones.forEach(boton =>{
+            boton.addEventListener("click", (e) =>{
+                const id = e.target.id;
+                const index = id.split("-")[1];
+
+                if (tablero[index] !== "" || juegoTerminado) return;
+
+                tablero[index] = turno;
+                e.target.textContent = turno;
+                
+                const ganador = verificarGanador();
+                if (ganador) {
+                    turnoTexto.textContent = `¡${ganador} ha ganado!`;
+                    juegoTerminado = true;
+                    return;
+                }
+
+                if (!tablero.includes("")) {
+                    turnoTexto.textContent = "Empate 🤝";
+                    juegoTerminado = true;
+                    return;
+                }
+                
+                turno = turno === "X" ? "O" : "X";
+                turnoTexto.textContent = `Turno de ${turno}`;
+            })
+        })
+
+        const combinaciones = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6]
+        ]
+
+        function verificarGanador() {
+            for (let i = 0; i < combinaciones.length; i++) {
+                const [a, b, c] = combinaciones[i];
+
+                if (
+                    tablero[a] !== "" &&
+                    tablero[a] === tablero[b] &&
+                    tablero[a] === tablero[c]
+                ) {
+                    juegoTerminado = true;
+                    return tablero[a]; // devuelve "X" o "O"
+                }
+            }
+
+        return null; // nadie ha ganado aún
+    }
+
+    const reiniciarBtn = document.getElementById("reiniciar");
+    reiniciarBtn.addEventListener("click", () => {
+        tablero.fill("");
+
+        juegoTerminado = false;
+        turno = "X";
+
+        botones.forEach(boton => {
+            boton.textContent = "";
+        });
+
+        turnoTexto.textContent = `Turno de X`;
+    });
+    </script>   
+</body>
+</html>
